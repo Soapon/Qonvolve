@@ -1,0 +1,13 @@
+# Experiment 5: shots needed for 95%-confidence phase identification
+# (Cong et al. Eq. 4) approaching the transition along h2 = 0, ET-QCNN vs
+# direct string-order measurement, ideal and under evered2023.
+experiment: sample-complexity
+n_sites: 15
+preset: evered2023
+h1_points: [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95]
+shots: 3000
+samples_per_shot: 6
+output_name: exp-sample-complexity
+quick:
+  h1_points: [0.5, 0.8, 0.95]
+  shots: 600

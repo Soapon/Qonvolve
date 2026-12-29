@@ -1,0 +1,31 @@
+{
+  "name": "exp-compilation",
+  "config": {
+    "experiment": "compilation",
+    "n_sites": 9,
+    "preset": "evered2023",
+    "noise_scales": [
+      1.0,
+      5.0
+    ],
+    "spt_point": {
+      "h1": 0.4,
+      "h2": 0.0
+    },
+    "para_point": {
+      "h1": 1.6,
+      "h2": 0.0
+    },
+    "output_name": "exp-compilation"
+  },
+  "seed": null,
+  "git_commit": "3e58956ec0637d7edaef3da2d5749230497582c2",
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "qiskit": "2.6.3",
+    "qiskit-aer": "0.18.4",
+    "matplotlib": "3.11.2"
+  },
+  "created_utc": "2026-12-29T11:42:31Z"
+}

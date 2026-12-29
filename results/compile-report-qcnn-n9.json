@@ -18,7 +18,7 @@
     "output_name": "compile-report-qcnn-n9"
   },
   "seed": null,
-  "git_commit": "60dfca631d450a63eedf8d666a839bcc78c81d50",
+  "git_commit": "3e58956ec0637d7edaef3da2d5749230497582c2",
   "versions": {
     "numpy": "2.4.6",
     "scipy": "1.17.1",
@@ -26,5 +26,5 @@
     "qiskit-aer": "0.18.4",
     "matplotlib": "3.11.2"
   },
-  "created_utc": "2026-12-29T11:05:00Z"
+  "created_utc": "2026-12-29T11:52:10Z"
 }

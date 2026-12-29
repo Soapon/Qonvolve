@@ -22,7 +22,7 @@
     "output_name": "compile-report-etqcnn-n15"
   },
   "seed": null,
-  "git_commit": "8e59c2bfdb5a973aa48a20d2c6982128124de657",
+  "git_commit": "3e58956ec0637d7edaef3da2d5749230497582c2",
   "versions": {
     "numpy": "2.4.6",
     "scipy": "1.17.1",
@@ -30,5 +30,5 @@
     "qiskit-aer": "0.18.4",
     "matplotlib": "3.11.2"
   },
-  "created_utc": "2026-12-29T11:27:44Z"
+  "created_utc": "2026-12-29T11:52:25Z"
 }

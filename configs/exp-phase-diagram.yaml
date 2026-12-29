@@ -1,0 +1,20 @@
+# Experiment 1: the phase diagram as seen by the QCNNs, ideal and noisy.
+# Ideal panels on the fine grid; noise presets (exact density matrix with
+# Gauss-Hermite miscalibration averaging) on the coarser preset grid.
+experiment: phase-diagram
+n_sites: 9
+trained_result: qcnn-trained-n9
+h1: { min: 0.0, max: 1.6, num: 17 }
+h2: { min: -1.6, max: 1.6, num: 33 }
+preset_h1: { min: 0.0, max: 1.6, num: 9 }
+preset_h2: { min: -1.6, max: 1.6, num: 17 }
+presets: [evered2023, graham2022, tsai2025-projected]
+gh_points: 5
+output_name: exp-phase-diagram
+quick:
+  h1: { min: 0.0, max: 1.6, num: 9 }
+  h2: { min: -1.6, max: 1.6, num: 17 }
+  preset_h1: { min: 0.0, max: 1.6, num: 5 }
+  preset_h2: { min: -1.6, max: 1.6, num: 9 }
+  presets: [evered2023]
+  gh_points: 3

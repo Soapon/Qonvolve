@@ -1,0 +1,43 @@
+{
+  "name": "exp-error-budget",
+  "config": {
+    "experiment": "error-budget",
+    "n_sites": 15,
+    "preset": "evered2023",
+    "mechanisms": [
+      "cz_pauli",
+      "atom_loss",
+      "global_1q",
+      "local_1q",
+      "idle",
+      "spam",
+      "miscal"
+    ],
+    "scales": {
+      "log_min": -1.0,
+      "log_max": 1.5,
+      "num": 5
+    },
+    "shots": 100,
+    "samples_per_shot": 4,
+    "spt_point": {
+      "h1": 0.4,
+      "h2": 0.0
+    },
+    "para_point": {
+      "h1": 1.6,
+      "h2": 0.0
+    },
+    "output_name": "exp-error-budget"
+  },
+  "seed": 1000,
+  "git_commit": "3e58956ec0637d7edaef3da2d5749230497582c2",
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "qiskit": "2.6.3",
+    "qiskit-aer": "0.18.4",
+    "matplotlib": "3.11.2"
+  },
+  "created_utc": "2026-12-29T11:46:32Z"
+}

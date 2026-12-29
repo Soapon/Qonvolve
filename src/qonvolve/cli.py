@@ -149,6 +149,44 @@ def _cmd_compile_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _resolve_experiment_config(args: argparse.Namespace) -> dict:
+    """Load a config; with --quick, merge its `quick:` override block."""
+    from qonvolve.io import load_config
+
+    config = load_config(args.config)
+    if getattr(args, "quick", False):
+        overrides = config.get("quick", {})
+        config = {**config, **overrides}
+    config.pop("quick", None)
+    return config
+
+
+def _cmd_run(args: argparse.Namespace) -> int:
+    """Run the experiment named in the config and save its result."""
+    from qonvolve.experiments import EXPERIMENTS
+
+    config = _resolve_experiment_config(args)
+    name = config["experiment"]
+    if name not in EXPERIMENTS:
+        raise ValueError(f"unknown experiment {name!r}; have {sorted(EXPERIMENTS)}")
+    path = EXPERIMENTS[name](config)
+    print(f"saved {path}")
+    return 0
+
+
+def _cmd_plot(args: argparse.Namespace) -> int:
+    """Draw the experiment's figure from its saved result."""
+    from qonvolve.plots import PLOTS
+
+    config = _resolve_experiment_config(args)
+    name = config["experiment"]
+    if name not in PLOTS:
+        raise ValueError(f"unknown experiment {name!r}; have {sorted(PLOTS)}")
+    path = PLOTS[name](config)
+    print(f"saved {path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the top-level argument parser with one subparser per command."""
     parser = argparse.ArgumentParser(
@@ -194,6 +232,31 @@ def build_parser() -> argparse.ArgumentParser:
     )
     report.add_argument("--config", required=True, help="YAML report configuration")
     report.set_defaults(func=_cmd_compile_report)
+
+    run = sub.add_parser(
+        "run",
+        help="run the experiment named in the config, saving data under results/",
+        description=(
+            "Runs the experiment given by the config's `experiment:` key and "
+            "saves arrays + provenance under results/. --quick merges the "
+            "config's `quick:` override block (smaller grids/shots)."
+        ),
+    )
+    run.add_argument("--config", required=True, help="YAML experiment configuration")
+    run.add_argument("--quick", action="store_true", help="reduced-size quick mode")
+    run.set_defaults(func=_cmd_run)
+
+    plot = sub.add_parser(
+        "plot",
+        help="draw the experiment's figure from its saved result",
+        description=(
+            "Reads the saved result named in the config and writes the figure "
+            "to results/figures/. Never recomputes."
+        ),
+    )
+    plot.add_argument("--config", required=True, help="YAML experiment configuration")
+    plot.add_argument("--quick", action="store_true", help="match a --quick run")
+    plot.set_defaults(func=_cmd_plot)
 
     return parser
 

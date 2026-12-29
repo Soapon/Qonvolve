@@ -1,0 +1,43 @@
+{
+  "name": "exp-phase-diagram",
+  "config": {
+    "experiment": "phase-diagram",
+    "n_sites": 9,
+    "trained_result": "qcnn-trained-n9",
+    "h1": {
+      "min": 0.0,
+      "max": 1.6,
+      "num": 9
+    },
+    "h2": {
+      "min": -1.6,
+      "max": 1.6,
+      "num": 17
+    },
+    "preset_h1": {
+      "min": 0.0,
+      "max": 1.6,
+      "num": 5
+    },
+    "preset_h2": {
+      "min": -1.6,
+      "max": 1.6,
+      "num": 9
+    },
+    "presets": [
+      "evered2023"
+    ],
+    "gh_points": 3,
+    "output_name": "exp-phase-diagram"
+  },
+  "seed": null,
+  "git_commit": "3e58956ec0637d7edaef3da2d5749230497582c2",
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "qiskit": "2.6.3",
+    "qiskit-aer": "0.18.4",
+    "matplotlib": "3.11.2"
+  },
+  "created_utc": "2026-12-29T11:47:05Z"
+}

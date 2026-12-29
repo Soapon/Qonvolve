@@ -1,0 +1,26 @@
+{
+  "name": "exp-sample-complexity",
+  "config": {
+    "experiment": "sample-complexity",
+    "n_sites": 15,
+    "preset": "evered2023",
+    "h1_points": [
+      0.5,
+      0.8,
+      0.95
+    ],
+    "shots": 600,
+    "samples_per_shot": 6,
+    "output_name": "exp-sample-complexity"
+  },
+  "seed": 70,
+  "git_commit": "3e58956ec0637d7edaef3da2d5749230497582c2",
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "qiskit": "2.6.3",
+    "qiskit-aer": "0.18.4",
+    "matplotlib": "3.11.2"
+  },
+  "created_utc": "2026-12-29T11:41:34Z"
+}

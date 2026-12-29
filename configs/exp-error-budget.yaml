@@ -1,0 +1,15 @@
+# Experiment 3: error budget — the noise-scale sweep with one mechanism
+# enabled at a time (plus the all-mechanisms reference), ET-QCNN at N = 15.
+experiment: error-budget
+n_sites: 15
+preset: evered2023
+mechanisms: [cz_pauli, atom_loss, global_1q, local_1q, idle, spam, miscal]
+scales: { log_min: -1.0, log_max: 1.5, num: 7 }
+shots: 300
+samples_per_shot: 4
+spt_point: { h1: 0.4, h2: 0.0 }
+para_point: { h1: 1.6, h2: 0.0 }
+output_name: exp-error-budget
+quick:
+  scales: { log_min: -1.0, log_max: 1.5, num: 5 }
+  shots: 100

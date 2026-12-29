@@ -1,0 +1,44 @@
+site_name: qonvolve
+site_description: QCNN phase recognition on simulated neutral-atom hardware
+repo_url: https://github.com/Soapon/qonvolve
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: deep purple
+      toggle: { icon: material/brightness-7, name: dark mode }
+    - scheme: slate
+      primary: deep purple
+      toggle: { icon: material/brightness-4, name: light mode }
+  features:
+    - navigation.sections
+    - content.code.copy
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            docstring_style: numpy
+            show_source: true
+            members_order: source
+
+nav:
+  - Overview: index.md
+  - Experiments:
+      - Phase diagram: experiments/phase-diagram.md
+      - Noise-scale sweep: experiments/noise-sweep.md
+      - Error budget: experiments/error-budget.md
+      - Compilation choices: experiments/compilation.md
+      - Sample complexity: experiments/sample-complexity.md
+  - Noise model: noise-model.md
+  - Walkthrough: walkthrough.md
+  - Design decisions: decisions.md
+  - API reference: api.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.arithmatex
+  - pymdownx.superfences
+  - tables

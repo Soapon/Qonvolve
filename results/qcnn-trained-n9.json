@@ -8,7 +8,7 @@
     "output_name": "qcnn-trained-n9"
   },
   "seed": 7,
-  "git_commit": "9af05fcf2ffa21db8e1531b5068312d1d7b8b28f",
+  "git_commit": "3e58956ec0637d7edaef3da2d5749230497582c2",
   "versions": {
     "numpy": "2.4.6",
     "scipy": "1.17.1",
@@ -16,5 +16,5 @@
     "qiskit-aer": "0.18.4",
     "matplotlib": "3.11.2"
   },
-  "created_utc": "2026-12-29T10:54:58Z"
+  "created_utc": "2026-12-29T11:51:25Z"
 }

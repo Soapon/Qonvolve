@@ -1,0 +1,17 @@
+# Experiment 2: classification margin vs a noise scale factor multiplying
+# every evered2023 error rate, ET-QCNN vs string-order baseline at N = 15.
+# Markers: other presets (placed by CZ-error ratio) and the Zapletal
+# threshold (first-order effective-bit-flip mapping).
+experiment: noise-sweep
+n_sites: 15
+preset: evered2023
+scales: { log_min: -1.5, log_max: 1.5, num: 13 }
+shots: 500
+samples_per_shot: 4
+spt_point: { h1: 0.4, h2: 0.0 }
+para_point: { h1: 1.6, h2: 0.0 }
+marker_presets: [evered2023, graham2022, tsai2025-projected]
+output_name: exp-noise-sweep
+quick:
+  scales: { log_min: -1.5, log_max: 1.5, num: 7 }
+  shots: 120

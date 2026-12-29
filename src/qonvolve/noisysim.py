@@ -82,18 +82,27 @@ def run_trajectories(
     shots: int,
     seed: int,
     start_from_zero: bool = False,
+    samples_per_shot: int = 1,
 ) -> np.ndarray:
     """Sample measurement bitstrings from the noisy schedule.
 
-    Returns a (shots, n) uint8 array in logical qubit order. The input state
-    is taken as loaded exactly unless ``start_from_zero`` is set, in which
-    case the state is |0...0> and the SPAM preparation flips apply.
+    Returns a (shots * samples_per_shot, n) uint8 array in logical qubit
+    order. The input state is taken as loaded exactly unless
+    ``start_from_zero`` is set, in which case the state is |0...0> and the
+    SPAM preparation flips apply.
+
+    ``samples_per_shot > 1`` draws several measurement outcomes from the
+    same noisy trajectory: the state evolution dominates the cost, so this
+    is a cheap way to tighten expectation estimates. Samples within a
+    trajectory share its noise realization (they are unbiased but
+    correlated); for honest *shot-count* accounting — the sample-complexity
+    experiment — use samples_per_shot = 1.
     """
     n = compiled.n_qubits
     rng = np.random.default_rng(seed)
     perm = list(compiled.final_permutation) or list(range(n))
     xyz = params.pauli_xyz_split()
-    bits_out = np.empty((shots, n), dtype=np.uint8)
+    bits_out = np.empty((shots * samples_per_shot, n), dtype=np.uint8)
 
     for shot in range(shots):
         eps = rng.normal(0.0, params.sigma_miscal()) if params.sigma_miscal() > 0 else 0.0
@@ -186,16 +195,18 @@ def run_trajectories(
         # touched it after the loss event.
         probs = np.abs(psi) ** 2
         probs = probs / probs.sum()
-        idx = int(rng.choice(probs.size, p=probs))
+        indices = rng.choice(probs.size, size=samples_per_shot, p=probs)
         p_ro = params.p_readout()
-        for logical in range(n):
-            wire = perm[logical]
-            bit = (idx >> wire) & 1
-            if lost[wire]:
-                bit = 1  # a lost atom is dark, i.e. reads |1>
-            if p_ro > 0 and rng.random() < p_ro:
-                bit ^= 1
-            bits_out[shot, logical] = bit
+        for k, idx in enumerate(indices):
+            idx = int(idx)
+            for logical in range(n):
+                wire = perm[logical]
+                bit = (idx >> wire) & 1
+                if lost[wire]:
+                    bit = 1  # a lost atom is dark, i.e. reads |1>
+                if p_ro > 0 and rng.random() < p_ro:
+                    bit ^= 1
+                bits_out[shot * samples_per_shot + k, logical] = bit
     return bits_out
 
 
@@ -272,7 +283,14 @@ def build_noisy_circuit(
                 if is_cz:
                     qc.cp(math.pi * (1.0 + eps), group[0], group[1])
                 else:
-                    qc.mcp(math.pi * (1.0 + eps), [group[0], group[1]], group[2])
+                    # Aer's density_matrix method rejects mcphase; use the
+                    # explicit diagonal unitary (phase on |111> only).
+                    from qiskit.circuit.library import UnitaryGate
+
+                    qc.append(
+                        UnitaryGate(_cphase_full(math.pi * (1.0 + eps), 2)),
+                        list(group),
+                    )
                 if p_pauli > 0:
                     # The Pauli error hits one of the atoms uniformly.
                     share = p_pauli / len(group)
