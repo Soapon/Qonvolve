@@ -2,6 +2,24 @@
 
 One entry per milestone. Each entry says what was built and what was verified.
 
+## Milestone 5 — noise model and simulators (2026-12-29)
+
+- Built `qonvolve.noise` (seven switchable mechanisms with sourced
+  parameters; presets `evered2023`, `graham2022`, `tsai2025-projected`;
+  global scale factor on all rates) and `qonvolve.noisysim` (Monte Carlo
+  trajectory simulator with exact atom-loss semantics and per-shot
+  quasi-static miscalibration — the reference implementation — plus a
+  Qiskit Aer density-matrix simulator with inline Kraus channels,
+  reset-to-dark loss approximation, and Gauss-Hermite miscalibration
+  averaging). Wrote `docs/noise-model.md` with the full sourced table,
+  labeled assumptions, and the list of effects left out.
+- Verified (14 tests): all custom channels CPTP; zero noise reproduces the
+  ideal compiled circuit exactly in both simulators; trajectories converge
+  to the density matrix on the mechanisms exact in both; each mechanism
+  changes the state when on and restores the ideal state exactly when off;
+  lost atoms read dark (|1⟩); readout flips act; trajectories are
+  seed-deterministic.
+
 ## Milestone 4 — neutral-atom compiler (2026-12-29)
 
 - Built `qonvolve.compiler`: compilation of arbitrary circuits to the native
