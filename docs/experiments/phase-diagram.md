@@ -7,7 +7,7 @@ qonvolve run  --config configs/exp-phase-diagram.yaml   # add --quick for the re
 qonvolve plot --config configs/exp-phase-diagram.yaml
 ```
 
-**Configuration:** [`configs/exp-phase-diagram.yaml`](https://github.com/Soapon/qonvolve/blob/main/configs/exp-phase-diagram.yaml) —
+**Configuration:** [`configs/exp-phase-diagram.yaml`](https://github.com/Soapon/Qonvolve/blob/main/configs/exp-phase-diagram.yaml) —
 N = 9; ideal panels on a 17 × 33 (h1, h2) grid; the three noise presets on
 a coarser 9 × 17 grid via the exact density-matrix simulator
 (Gauss–Hermite-averaged amplitude miscalibration).

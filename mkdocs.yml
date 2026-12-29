@@ -1,6 +1,6 @@
-site_name: qonvolve
+site_name: Qonvolve
 site_description: QCNN phase recognition on simulated neutral-atom hardware
-repo_url: https://github.com/Soapon/qonvolve
+repo_url: https://github.com/Soapon/Qonvolve
 theme:
   name: material
   palette:

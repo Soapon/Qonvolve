@@ -7,7 +7,7 @@ qonvolve run  --config configs/exp-sample-complexity.yaml
 qonvolve plot --config configs/exp-sample-complexity.yaml
 ```
 
-**Configuration:** [`configs/exp-sample-complexity.yaml`](https://github.com/Soapon/qonvolve/blob/main/configs/exp-sample-complexity.yaml) —
+**Configuration:** [`configs/exp-sample-complexity.yaml`](https://github.com/Soapon/Qonvolve/blob/main/configs/exp-sample-complexity.yaml) —
 N = 15, h1 approaching the critical point h1 = J along h2 = 0. For each
 point: the expectation value of the ET-QCNN output and of the directly
 measured string order parameter, ideal and under `evered2023`, converted

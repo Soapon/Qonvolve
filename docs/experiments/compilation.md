@@ -10,7 +10,7 @@ qonvolve compile-report --config configs/compile-report-qcnn.yaml
 qonvolve compile-report --config configs/compile-report-etqcnn.yaml
 ```
 
-**Configuration:** [`configs/exp-compilation.yaml`](https://github.com/Soapon/qonvolve/blob/main/configs/exp-compilation.yaml) —
+**Configuration:** [`configs/exp-compilation.yaml`](https://github.com/Soapon/Qonvolve/blob/main/configs/exp-compilation.yaml) —
 N = 9 noisy comparison (exact density matrix, `evered2023` scaled) of the
 ET-QCNN compiled four ways: constant-depth form on the fixed array, and
 the unitary (deferred-measurement) form on fixed/CZ-only,

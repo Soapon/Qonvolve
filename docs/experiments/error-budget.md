@@ -7,7 +7,7 @@ qonvolve run  --config configs/exp-error-budget.yaml
 qonvolve plot --config configs/exp-error-budget.yaml
 ```
 
-**Configuration:** [`configs/exp-error-budget.yaml`](https://github.com/Soapon/qonvolve/blob/main/configs/exp-error-budget.yaml) —
+**Configuration:** [`configs/exp-error-budget.yaml`](https://github.com/Soapon/Qonvolve/blob/main/configs/exp-error-budget.yaml) —
 the same sweep as the noise-scale experiment, but with exactly one noise
 mechanism enabled at a time (plus the all-mechanisms reference curve),
 ET-QCNN at N = 15.

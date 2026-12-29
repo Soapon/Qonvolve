@@ -1,4 +1,4 @@
-# qonvolve
+# Qonvolve
 
 **If you run a quantum convolutional neural network for quantum phase
 recognition on a gate-based neutral-atom quantum computer — compiled to the
@@ -16,8 +16,8 @@ hardware papers.
 ## Quickstart
 
 ```powershell
-git clone https://github.com/Soapon/qonvolve
-cd qonvolve
+git clone https://github.com/Soapon/Qonvolve
+cd Qonvolve
 python -m venv .venv
 .venv\Scripts\pip install -e .[dev]
 

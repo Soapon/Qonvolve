@@ -1,7 +1,7 @@
-# qonvolve
+# Qonvolve
 
-[![tests](https://github.com/Soapon/qonvolve/actions/workflows/ci.yml/badge.svg)](https://github.com/Soapon/qonvolve/actions/workflows/ci.yml)
-[![docs](https://github.com/Soapon/qonvolve/actions/workflows/docs.yml/badge.svg)](https://github.com/Soapon/qonvolve/actions/workflows/docs.yml)
+[![tests](https://github.com/Soapon/Qonvolve/actions/workflows/ci.yml/badge.svg)](https://github.com/Soapon/Qonvolve/actions/workflows/ci.yml)
+[![docs](https://github.com/Soapon/Qonvolve/actions/workflows/docs.yml/badge.svg)](https://github.com/Soapon/Qonvolve/actions/workflows/docs.yml)
 
 **If you run a quantum convolutional neural network (QCNN) for quantum
 phase recognition on a gate-based neutral-atom quantum computer — compiled

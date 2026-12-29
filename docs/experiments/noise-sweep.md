@@ -7,7 +7,7 @@ qonvolve run  --config configs/exp-noise-sweep.yaml
 qonvolve plot --config configs/exp-noise-sweep.yaml
 ```
 
-**Configuration:** [`configs/exp-noise-sweep.yaml`](https://github.com/Soapon/qonvolve/blob/main/configs/exp-noise-sweep.yaml) —
+**Configuration:** [`configs/exp-noise-sweep.yaml`](https://github.com/Soapon/Qonvolve/blob/main/configs/exp-noise-sweep.yaml) —
 N = 15; every error rate of the `evered2023` preset multiplied by a scale
 factor swept from 0.03 to 30; classification margin y(SPT) − y(para)
 between a deep-SPT point (h1 = 0.4) and a paramagnetic point (h1 = 1.6) on
