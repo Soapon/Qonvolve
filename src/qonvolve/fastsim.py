@@ -146,43 +146,6 @@ def run_batch(circuit: list[Gate], params: np.ndarray, batch: np.ndarray, n: int
     return out
 
 
-def batched_weighted_gradient(
-    circuit: list[Gate],
-    params: np.ndarray,
-    batch: np.ndarray,
-    weight_fn: Callable[[np.ndarray], np.ndarray],
-    readout_qubit: int,
-    n: int,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Per-state <Z_readout> and the gradient of sum_a w_a <Z>_a, in one sweep.
-
-    This is the training workhorse. The MSE-loss gradient is
-    sum_a w_a d<Z>_a/dtheta where the weights w_a depend on the forward-pass
-    outputs (w_a = (f_a - y_a) df/dz / M), so ``weight_fn`` maps the vector of
-    per-state <Z> values to the weight vector after the forward sweep. The
-    sum over states is linear in the per-state adjoint expressions, so one
-    backward sweep over the whole batch — with the weights absorbed into the
-    observable-side vectors — yields the full gradient.
-    """
-    psi = run_batch(circuit, params, batch, n)
-    index = np.arange(2**n)
-    signs = (1.0 - 2.0 * ((index >> readout_qubit) & 1))[:, None]
-    z_psi = signs * psi
-    z_values = np.real(np.einsum("ia,ia->a", psi.conj(), z_psi))
-
-    b = z_psi * np.asarray(weight_fn(z_values))[None, :]
-    k = psi
-    grad = np.zeros(params.size)
-    for gate in reversed(circuit):
-        if gate.param is not None:
-            gk = apply_gate_batch(k, gate.generator(), gate.qubits, n)
-            grad[gate.param] += float(np.imag(np.einsum("ia,ia->", b.conj(), gk)))
-        mat_dag = gate.matrix(params).conj().T
-        k = apply_gate_batch(k, mat_dag, gate.qubits, n)
-        b = apply_gate_batch(b, mat_dag, gate.qubits, n)
-    return z_values, grad
-
-
 # ---------------------------------------------------------------------------
 # Block-composed circuits: the training fast path.
 #
@@ -196,9 +159,9 @@ def batched_weighted_gradient(
 # ---------------------------------------------------------------------------
 
 # Elementary gate sequence of a KAK block, as (name, local qubit, param offset);
-# local qubit 0 is the block's first (most significant) qubit. Must stay in
-# sync with qonvolve.qcnn._kak_block, which is the Qiskit-exported form; the
-# equivalence is covered by tests/test_fastsim.py.
+# local qubit 0 is the block's first (most significant) qubit. This is the
+# single source of truth: blocks_to_gates() expands it for the Qiskit export,
+# and the block/elementary/Qiskit agreement is covered by tests/test_fastsim.py.
 KAK_SEQUENCE: tuple[tuple[str, int | None, int], ...] = (
     ("rz", 0, 0),
     ("ry", 0, 1),
@@ -373,38 +336,3 @@ def blocks_to_gates(blocks: list[Block]) -> list[Gate]:
                 qubits = block.qubits
             gates.append(Gate(name, qubits, block.base + off))
     return gates
-
-
-def expectation_and_gradient(
-    circuit: list[Gate],
-    params: np.ndarray,
-    state: np.ndarray,
-    readout_qubit: int,
-    n: int,
-) -> tuple[float, np.ndarray]:
-    """``<psi|U† Z U|psi>`` and its gradient in every parameter (adjoint method).
-
-    For each rotation gate U_i = exp(-i theta G/2),
-    d<O>/dtheta_i = Im(<b| G |k>) evaluated with |k> the state just after
-    gate i and <b| the back-propagated observable-side vector; shared
-    parameter indices accumulate.
-    """
-    psi = run(circuit, params, state, n)
-    # b = Z_readout |psi_final>
-    index = np.arange(2**n)
-    signs = 1.0 - 2.0 * ((index >> readout_qubit) & 1)
-    b = signs * psi
-    value = float(np.real(np.vdot(psi, b)))
-
-    grad = np.zeros(params.size)
-    k = psi
-    for gate in reversed(circuit):
-        if gate.param is not None:
-            gen = gate.generator()
-            gk = apply_gate(k, gen, gate.qubits, n)
-            # dU/dt = (-i/2) G U  =>  contribution 2 Re(<b|(-i/2)G|k>) = Im(<b|G|k>)
-            grad[gate.param] += float(np.imag(np.vdot(b, gk)))
-        mat_dag = gate.matrix(params).conj().T
-        k = apply_gate(k, mat_dag, gate.qubits, n)
-        b = apply_gate(b, mat_dag, gate.qubits, n)
-    return value, grad
