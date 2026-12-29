@@ -104,8 +104,10 @@ def _cmd_compile_report(args: argparse.Namespace) -> int:
         raise ValueError(f"unknown circuit kind {circuit_kind!r}")
 
     rows = []
-    header = f"{'option':<24}{'cz':>6}{'ccz':>6}{'glob':>6}{'rz':>6}{'move':>6}{'depth':>7}{'us':>10}"
-    print(header)
+    print(
+        f"{'option':<24}{'cz':>6}{'ccz':>6}{'glob':>6}"
+        f"{'rz':>6}{'move':>6}{'depth':>7}{'us':>10}"
+    )
     for option in config["options"]:
         compiled = compile_circuit(
             circuit, connectivity=option["connectivity"], use_ccz=option["use_ccz"]
