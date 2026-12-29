@@ -2,6 +2,27 @@
 
 One entry per milestone. Each entry says what was built and what was verified.
 
+## Milestone 6 — error-tolerant QCNN (2026-12-29)
+
+- Built `qonvolve.etqcnn`: Zapletal et al.'s fixed QCNN in its
+  constant-depth form (CZ-brickwork disentangler + X-basis measurement +
+  classical Boolean network: X-correcting layers with the exact 5-bit
+  AND/XOR update, Z-correcting majority layers, alternating = error-
+  tolerant) and in a unitary deferred-measurement form constructed
+  mechanically from the Boolean layer (CxZ and CxCxZ gates, i.e. native
+  CCZ material) so the two are operator-identical; plus the Clifford
+  fast path for cluster-state + Pauli noise at N = 1215 and the analytic
+  recursions/threshold from the paper.
+- Verified (9 tests): exact operator identity between the two forms;
+  y = 1 exactly on the cluster state; every single-site X error corrected
+  at the N = 15 central output; SPT/paramagnet/AFM separation (the fixed
+  network rejects AFM, closing the trained network's D10 gap); simulated
+  X-noise output matches the analytic recursion at N = 1215; Z-error
+  threshold behavior straddles p_th and the fixed point solves to 0.054;
+  noisy end-to-end pipeline agrees with the exact value at zero noise.
+- Compile report (N = 15, d = 1): fixed 155 CZ / 3.3 ms; transport CZ-only
+  56 CZ + 42 moves / 9.4 ms; transport + native CCZ 20 CZ + 6 CCZ / 2.4 ms.
+
 ## Milestone 5 — noise model and simulators (2026-12-29)
 
 - Built `qonvolve.noise` (seven switchable mechanisms with sourced

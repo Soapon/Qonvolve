@@ -1,0 +1,14 @@
+# Compilation report for the error-tolerant QCNN, unitary form, N = 15,
+# depth 1. This circuit contains X-basis-controlled CCZ gates, so it is the
+# one where the native-CCZ option matters. CCZs sit on non-consecutive
+# triples (controls at distance 2s and 4s from the target), so fixed+ccz is
+# not routable: the native-CCZ comparison uses transport connectivity.
+circuit: error-tolerant
+n_sites: 15
+depth: 1
+verify: true
+options:
+  - { connectivity: fixed, use_ccz: false }
+  - { connectivity: transport, use_ccz: false }
+  - { connectivity: transport, use_ccz: true }
+output_name: compile-report-etqcnn-n15

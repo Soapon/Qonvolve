@@ -97,9 +97,9 @@ def _cmd_compile_report(args: argparse.Namespace) -> int:
         qcnn = build_qcnn(config["n_sites"])
         circuit = to_qiskit(qcnn, arrays["params"])
     elif circuit_kind == "error-tolerant":
-        from qonvolve.etqcnn import build_et_circuit
+        from qonvolve.etqcnn import build_unitary_form
 
-        circuit = build_et_circuit(config["n_sites"], use_ccz=True)
+        circuit = build_unitary_form(config["n_sites"], depth=config.get("depth", 1))
     else:
         raise ValueError(f"unknown circuit kind {circuit_kind!r}")
 

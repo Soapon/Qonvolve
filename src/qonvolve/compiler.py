@@ -348,10 +348,12 @@ def equivalent_up_to_global_phase(
     """Whether the compiled schedule implements the original unitary.
 
     The compiled schedule is compared after undoing its recorded routing
-    permutation; agreement is tested as |Tr(A† B)| = 2^n, which is robust
-    to a global phase.
+    permutation. Up to 10 qubits the full unitaries are compared as
+    |Tr(A† B)| = 2^n (robust to a global phase); above that, the action on
+    several fixed random statevectors is compared instead (|<A psi|B psi>|
+    = 1 for each probe), which is a randomized but extremely stringent
+    check — a full 2^15-dim operator would need 16 GiB.
     """
-    a = Operator(circuit).data
     restored = compiled.to_qiskit()
     if compiled.final_permutation and tuple(compiled.final_permutation) != tuple(
         range(compiled.n_qubits)
@@ -367,6 +369,20 @@ def equivalent_up_to_global_phase(
                 other = on_wire[wire]  # logical sitting here; belongs on wire `other`
                 restored.swap(wire, other)
                 on_wire[wire], on_wire[other] = on_wire[other], on_wire[wire]
-    b = Operator(restored).data
-    dim = a.shape[0]
-    return bool(abs(abs(np.trace(a.conj().T @ b)) - dim) < atol * dim)
+    if compiled.n_qubits <= 10:
+        a = Operator(circuit).data
+        b = Operator(restored).data
+        dim = a.shape[0]
+        return bool(abs(abs(np.trace(a.conj().T @ b)) - dim) < atol * dim)
+    from qiskit.quantum_info import Statevector
+
+    rng = np.random.default_rng(1234)
+    dim = 2**compiled.n_qubits
+    for _ in range(3):
+        vec = rng.normal(size=dim) + 1j * rng.normal(size=dim)
+        vec /= np.linalg.norm(vec)
+        va = Statevector(vec).evolve(circuit).data
+        vb = Statevector(vec).evolve(restored).data
+        if abs(abs(np.vdot(va, vb)) - 1.0) > atol:
+            return False
+    return True

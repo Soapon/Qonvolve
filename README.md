@@ -17,7 +17,7 @@ every number and figure in it comes from a run of the code in this repository.
 - [x] Milestone 3 — trainable QCNN, ideal phase diagram
 - [x] Milestone 4 — neutral-atom compiler
 - [x] Milestone 5 — noise model and simulators
-- [ ] Milestone 6 — error-tolerant QCNN
+- [x] Milestone 6 — error-tolerant QCNN
 - [ ] Milestone 7 — experiments and figures
 - [ ] Milestone 8 — documentation site, CI, full reproduction
 
