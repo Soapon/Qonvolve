@@ -1,0 +1,7 @@
+# Training configuration: Cong et al. protocol (40 points on h2 = 0,
+# h1/J in [0, 2], MSE loss), N = 9, L-BFGS-B with 5 fixed-seed restarts.
+n_sites: 9
+n_restarts: 5
+seed: 7
+maxiter: 300
+output_name: qcnn-trained-n9

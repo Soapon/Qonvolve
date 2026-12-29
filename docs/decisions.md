@@ -211,3 +211,30 @@ package versions; figures drawn only from saved results by separate `plot-*`
 commands. A `--quick` mode shrinks grids/shots to finish the full pipeline in
 under ten minutes. Rejected: pickle (opaque, versioned-code-dependent), HDF5
 (extra dependency for no need at these sizes).
+
+## D10 — Trained-QCNN AFM generalization: an honest negative result (2026-12-29)
+
+**Observation.** Trained exactly per Cong et al.'s protocol (40 ground states
+on h2 = 0, h1/J ∈ [0, 2], MSE loss), our N = 9 QCNN separates SPT from
+paramagnet across the whole (h1, h2) plane, with the finite-size crossover
+at h1 ≈ 0.85 on the training line, but assigns *high* output (~0.8) to the
+antiferromagnetic phase — it does not reproduce the AFM boundary that
+Cong et al. report their trained N = 15 network finds.
+
+**Why.** The exact (analytic) QCNN measures a multiscale string order
+parameter, which vanishes in the AFM phase automatically. The training line
+h2 = 0 never enters the AFM phase, so nothing in the loss forces the trained
+network to pick that particular solution out of the many functions that fit
+the line; gradient descent finds one that doesn't reject AFM. All restarts
+converge to the same training loss, so this is not an optimization failure.
+
+**What we did and did not do.** We did not add AFM states to the training
+set, use AFM points for model selection, or otherwise tune until the plot
+looked like the paper's — the brief forbids it and it would change the claim
+being tested. The architecture was made *more* Cong-faithful (one pooling
+level, multi-qubit fully connected layer on the three survivors, middle-qubit
+readout — the FC layer can represent the AFM-rejecting solution, so this is
+a trainability result, not an expressivity limit). The limitation is stated
+wherever the trained-QCNN phase diagram appears, and the fixed error-tolerant
+QCNN (milestone 6), whose output is a multiscale SOP by construction, is the
+architecture used for the headline noise results.

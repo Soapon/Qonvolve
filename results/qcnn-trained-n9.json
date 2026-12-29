@@ -1,0 +1,20 @@
+{
+  "name": "qcnn-trained-n9",
+  "config": {
+    "n_sites": 9,
+    "n_restarts": 5,
+    "seed": 7,
+    "maxiter": 300,
+    "output_name": "qcnn-trained-n9"
+  },
+  "seed": 7,
+  "git_commit": "9af05fcf2ffa21db8e1531b5068312d1d7b8b28f",
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "qiskit": "2.6.3",
+    "qiskit-aer": "0.18.4",
+    "matplotlib": "3.11.2"
+  },
+  "created_utc": "2026-12-29T10:54:58Z"
+}

@@ -45,6 +45,41 @@ def _cmd_precompute_grid(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_train_qcnn(args: argparse.Namespace) -> int:
+    """Train the QCNN on the h2 = 0 line and save parameters + diagnostics."""
+    import numpy as np
+
+    from qonvolve.io import load_config, save_result
+    from qonvolve.qcnn import build_qcnn
+    from qonvolve.training import qcnn_outputs, train_qcnn, training_set
+
+    config = load_config(args.config)
+    result = train_qcnn(
+        n_sites=config["n_sites"],
+        n_restarts=config["n_restarts"],
+        seed=config["seed"],
+        maxiter=config["maxiter"],
+    )
+    qcnn = build_qcnn(config["n_sites"])
+    states, labels, h1s = training_set(config["n_sites"])
+    outputs = qcnn_outputs(qcnn, result.params, np.column_stack(states))
+    path = save_result(
+        config["output_name"],
+        {
+            "params": result.params,
+            "h1s": h1s,
+            "labels": labels,
+            "outputs": outputs,
+            "restart_losses": np.array(result.restart_losses),
+        },
+        config=config,
+        seed=config["seed"],
+    )
+    print(f"trained: loss={result.loss:.5f} train-accuracy={result.accuracy:.3f}")
+    print(f"saved {path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the top-level argument parser with one subparser per command."""
     parser = argparse.ArgumentParser(
@@ -66,6 +101,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     grid.add_argument("--config", required=True, help="YAML grid configuration")
     grid.set_defaults(func=_cmd_precompute_grid)
+
+    train = sub.add_parser(
+        "train-qcnn",
+        help="train the QCNN on ground states along h2 = 0 (Cong et al. protocol)",
+        description=(
+            "Trains with L-BFGS-B on exact adjoint gradients from fixed-seed "
+            "random restarts and saves parameters plus training diagnostics "
+            "under results/."
+        ),
+    )
+    train.add_argument("--config", required=True, help="YAML training configuration")
+    train.set_defaults(func=_cmd_train_qcnn)
 
     return parser
 

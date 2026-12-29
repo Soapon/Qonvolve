@@ -2,6 +2,26 @@
 
 One entry per milestone. Each entry says what was built and what was verified.
 
+## Milestone 3 — trainable QCNN (2026-12-29)
+
+- Built `qonvolve.fastsim` (NumPy statevector engine: elementary gates,
+  composed parameter blocks, batched adjoint gradients — one backward sweep
+  per loss evaluation), `qonvolve.qcnn` (translation-invariant conv/pool
+  QCNN with a multi-qubit fully connected layer, Qiskit export), and
+  `qonvolve.training` (Cong et al. protocol: 40 ground states on h2 = 0,
+  MSE loss, L-BFGS-B with fixed-seed restarts). `train-qcnn` CLI command;
+  full training at N = 9 takes ~2.5 minutes.
+- Verified: engine matches Qiskit exactly (states and expectations);
+  block-composed and elementary forms agree; adjoint gradients match finite
+  differences including shared parameters; training is deterministic;
+  trained model classifies the fixed-point states correctly and crosses
+  over monotonically at h1 ≈ 0.85 (N = 9 finite-size position), with
+  92.5% training accuracy (all restarts on the same loss plateau).
+- Honest negative result (docs/decisions.md D10): trained on the h2 = 0
+  line only, the network does not reject the antiferromagnetic phase —
+  nothing in Cong's training protocol forces the multiscale-string-order
+  solution at this size and ansatz.
+
 ## Milestone 2 — ground states and string order parameter (2026-12-29)
 
 - Built `qonvolve.model`: the open-boundary cluster-Ising Hamiltonian
