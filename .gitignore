@@ -1,0 +1,30 @@
+# Project brief (kept local, not part of the published repo)
+project_brief.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated results that are large or fully reproducible are kept out;
+# the small result files that figures are drawn from ARE committed (results/).
+data/cache/
+
+# Docs build
+site/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Raw working notes from literature reading (distilled into docs/)
+notes/
