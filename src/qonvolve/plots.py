@@ -144,18 +144,18 @@ def plot_compilation(config: dict) -> str:
     labels = [str(x) for x in arrays["labels"]]
     scales = arrays["scales"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.4))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.4), layout="constrained")
     _style(ax1)
     _style(ax2)
     xs = np.arange(len(labels))
     ax1.bar(xs - 0.2, arrays["cz"], width=0.4, color=COLORS[0], label="CZ count")
     ax1.bar(xs + 0.2, arrays["ccz"] * 1.0, width=0.4, color=COLORS[1], label="CCZ count")
-    ax1.set_xticks(xs, labels, rotation=20, ha="right", fontsize=8)
+    tick_labels = [
+        f"{lbl}\n{d:.0f} µs" for lbl, d in zip(labels, arrays["durations_us"])
+    ]
+    ax1.set_xticks(xs, tick_labels, rotation=15, ha="right", fontsize=8)
     ax1.set_ylabel("entangling gates")
-    twin_note = ", ".join(
-        f"{lbl}: {d:.0f} µs" for lbl, d in zip(labels, arrays["durations_us"])
-    )
-    ax1.set_title(f"Native entangling counts\n(durations: {twin_note})", fontsize=9)
+    ax1.set_title("Native entangling counts (schedule duration under each bar)", fontsize=10)
     ax1.legend(frameon=False, fontsize=8)
 
     for o, label in enumerate(labels):

@@ -7,9 +7,9 @@
     "scales": {
       "log_min": -1.5,
       "log_max": 1.5,
-      "num": 7
+      "num": 13
     },
-    "shots": 120,
+    "shots": 500,
     "samples_per_shot": 4,
     "spt_point": {
       "h1": 0.4,
@@ -27,7 +27,7 @@
     "output_name": "exp-noise-sweep"
   },
   "seed": 100,
-  "git_commit": "3e58956ec0637d7edaef3da2d5749230497582c2",
+  "git_commit": "0bf46558f81326a3995dc75333546134942c267c",
   "versions": {
     "numpy": "2.4.6",
     "scipy": "1.17.1",
@@ -35,5 +35,5 @@
     "qiskit-aer": "0.18.4",
     "matplotlib": "3.11.2"
   },
-  "created_utc": "2026-12-29T11:38:57Z"
+  "created_utc": "2026-12-29T12:06:40Z"
 }

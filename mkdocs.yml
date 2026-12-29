@@ -26,6 +26,7 @@ plugins:
 
 nav:
   - Overview: index.md
+  - Commands: commands.md
   - Experiments:
       - Phase diagram: experiments/phase-diagram.md
       - Noise-scale sweep: experiments/noise-sweep.md

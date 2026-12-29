@@ -24,9 +24,11 @@ input states; noise acts on the measurement circuit only.*
 approaches (the signal shrinks while projection noise is maximal); the
 QCNN curve sits below the string-order curve because its output is a sum
 of many string operators measured simultaneously and decays more slowly
-toward the boundary. Noise shifts both curves up — multiplicatively, since
-it attenuates the signal p toward 1/2 — and the QCNN's relative advantage
-survives. Caveat stated plainly: at d = 1 and N = 15 the separation is
-modest (Cong et al.'s exponential-in-depth separation needs deeper
-networks and longer chains than exact simulation reaches); the measured
-finite-size advantage and its noise-robustness are the honest result.
+toward the boundary. Measured numbers (full run): at h1 = 0.5 the QCNN
+needs 11 shots vs 22 for the string order parameter (2.0×); at h1 = 0.95,
+62 vs 532 (8.5×). Under the `evered2023` preset both curves shift up
+(noise attenuates the signal toward p = 1/2) but the ratio is preserved:
+71 vs 680 (9.6×) at h1 = 0.95 — today's noise does not erase the QCNN's
+sample-complexity advantage. Caveat: Cong et al.'s advantage is
+exponential in *depth*; at d = 1 and N = 15 what we measure is its
+finite-size seed, a roughly 10× factor near the boundary.

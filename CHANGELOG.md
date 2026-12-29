@@ -2,6 +2,31 @@
 
 One entry per milestone. Each entry says what was built and what was verified.
 
+## Milestone 7 — experiments and figures (2026-12-29)
+
+- Built the five experiments (phase diagram, noise-scale sweep, error
+  budget, compilation choices, sample complexity), each one `run` command
+  saving provenance-stamped data and one `plot` command drawing from saved
+  data only, with quick-mode overrides; `scripts/reproduce.ps1`
+  regenerates everything (-Quick < 10 min).
+- Full-size results: ET-QCNN keeps 0.76/0.79 margin at `evered2023` rates
+  (N = 15); margin halves at ≈5–6× and vanishes at ≈30× today's rates;
+  limiting mechanisms at 10× are amplitude miscalibration (0.39) and atom
+  loss (0.47), idle decoherence negligible (0.79); native CCZ recovers
+  the unitary form to 0.55 vs 0.56 (constant-depth) at published rates
+  with 5× fewer entangling gates.
+
+## Milestone 8 — documentation, CI, reproduction (2026-12-29)
+
+- MkDocs site (material + mkdocstrings API reference, one page per
+  experiment, commands reference) deployed to gh-pages by the docs
+  workflow; CI workflow runs ruff + the fast test suite (both green).
+- Clean-checkout validation: fresh clone → fresh venv → 56/56 fast tests →
+  quick reproduction end-to-end; retraining reproduced the identical loss
+  (0.03441), confirming bit-level determinism.
+- README rewritten around the saved results; badges, repo description and
+  topics set. GitHub Pages activates when the repository is made public.
+
 ## Milestone 6 — error-tolerant QCNN (2026-12-29)
 
 - Built `qonvolve.etqcnn`: Zapletal et al.'s fixed QCNN in its

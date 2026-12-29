@@ -28,3 +28,6 @@ Thumbs.db
 
 # Raw working notes from literature reading (distilled into docs/)
 notes/
+
+# Local run log
+results/reproduce-log.txt
