@@ -1,0 +1,30 @@
+{
+  "name": "compile-report-qcnn-n9",
+  "config": {
+    "circuit": "qcnn-trained",
+    "trained_result": "qcnn-trained-n9",
+    "n_sites": 9,
+    "verify": true,
+    "options": [
+      {
+        "connectivity": "fixed",
+        "use_ccz": false
+      },
+      {
+        "connectivity": "transport",
+        "use_ccz": false
+      }
+    ],
+    "output_name": "compile-report-qcnn-n9"
+  },
+  "seed": null,
+  "git_commit": "60dfca631d450a63eedf8d666a839bcc78c81d50",
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "qiskit": "2.6.3",
+    "qiskit-aer": "0.18.4",
+    "matplotlib": "3.11.2"
+  },
+  "created_utc": "2026-12-29T11:05:00Z"
+}

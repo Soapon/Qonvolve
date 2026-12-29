@@ -2,6 +2,24 @@
 
 One entry per milestone. Each entry says what was built and what was verified.
 
+## Milestone 4 — neutral-atom compiler (2026-12-29)
+
+- Built `qonvolve.compiler`: compilation of arbitrary circuits to the native
+  set {global R(θ,φ) pulses, local Rz, CZ, optional native CCZ}, with
+  single-qubit layers synthesized as local-Rz layers sandwiching global
+  ±π/2 pulses (ZYZ + conjugation identity, so idle atoms are driven by the
+  global pulses — the exposure the noise model charges); fixed-array
+  (nearest-neighbor CZ, deterministic SABRE routing with recorded final
+  permutation) and transport (all-to-all with per-layer move cost)
+  connectivity; a sourced duration model; and the `compile-report` command.
+- Verified (11 tests): unitary equivalence up to global phase for random
+  circuits, CCZ circuits (native and decomposed), and the real trained QCNN,
+  under both connectivities; compiled output contains only native gates;
+  global pulses act on every atom; SWAP overhead and move accounting behave
+  as expected; non-local CCZ under fixed connectivity is rejected.
+- First numbers (trained QCNN, N = 9): fixed = 156 CZ, 4.1 ms; transport =
+  144 CZ + 36 moves, 11.0 ms — transport trades SWAPs for slow rearrangement.
+
 ## Milestone 3 — trainable QCNN (2026-12-29)
 
 - Built `qonvolve.fastsim` (NumPy statevector engine: elementary gates,

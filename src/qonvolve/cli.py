@@ -80,6 +80,73 @@ def _cmd_train_qcnn(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_compile_report(args: argparse.Namespace) -> int:
+    """Compile a circuit under each gate-set/connectivity option and report
+    native gate counts, depth (parallel native layers), and duration."""
+    import numpy as np
+
+    from qonvolve.compiler import compile_circuit, equivalent_up_to_global_phase
+    from qonvolve.io import load_config, load_result, save_result
+
+    config = load_config(args.config)
+    circuit_kind = config["circuit"]
+    if circuit_kind == "qcnn-trained":
+        from qonvolve.qcnn import build_qcnn, to_qiskit
+
+        arrays, _ = load_result(config["trained_result"])
+        qcnn = build_qcnn(config["n_sites"])
+        circuit = to_qiskit(qcnn, arrays["params"])
+    elif circuit_kind == "error-tolerant":
+        from qonvolve.etqcnn import build_et_circuit
+
+        circuit = build_et_circuit(config["n_sites"], use_ccz=True)
+    else:
+        raise ValueError(f"unknown circuit kind {circuit_kind!r}")
+
+    rows = []
+    header = f"{'option':<24}{'cz':>6}{'ccz':>6}{'glob':>6}{'rz':>6}{'move':>6}{'depth':>7}{'us':>10}"
+    print(header)
+    for option in config["options"]:
+        compiled = compile_circuit(
+            circuit, connectivity=option["connectivity"], use_ccz=option["use_ccz"]
+        )
+        if config.get("verify", True):
+            if not equivalent_up_to_global_phase(circuit, compiled):
+                raise RuntimeError(f"compiled circuit not equivalent for {option}")
+        counts = compiled.counts()
+        label = f"{option['connectivity']}{'+ccz' if option['use_ccz'] else ''}"
+        rows.append(
+            [
+                counts["cz"],
+                counts["ccz"],
+                counts["global"],
+                counts["rz"],
+                counts["move"],
+                compiled.depth(),
+                compiled.duration_us(),
+            ]
+        )
+        print(
+            f"{label:<24}{counts['cz']:>6}{counts['ccz']:>6}{counts['global']:>6}"
+            f"{counts['rz']:>6}{counts['move']:>6}{compiled.depth():>7}"
+            f"{compiled.duration_us():>10.2f}"
+        )
+    save_result(
+        config["output_name"],
+        {
+            "table": np.array(rows, dtype=float),
+            "columns": np.array(["cz", "ccz", "global", "rz", "move", "depth", "duration_us"]),
+            "options": np.array(
+                [f"{o['connectivity']}{'+ccz' if o['use_ccz'] else ''}" for o in config["options"]]
+            ),
+        },
+        config=config,
+        seed=None,
+    )
+    print(f"saved results/{config['output_name']}.npz (verified equivalent)")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the top-level argument parser with one subparser per command."""
     parser = argparse.ArgumentParser(
@@ -113,6 +180,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     train.add_argument("--config", required=True, help="YAML training configuration")
     train.set_defaults(func=_cmd_train_qcnn)
+
+    report = sub.add_parser(
+        "compile-report",
+        help="gate counts, depth and duration for each compilation option",
+        description=(
+            "Compiles the configured circuit under every listed gate-set and "
+            "connectivity option, verifies unitary equivalence, prints the "
+            "table, and saves it under results/."
+        ),
+    )
+    report.add_argument("--config", required=True, help="YAML report configuration")
+    report.set_defaults(func=_cmd_compile_report)
 
     return parser
 

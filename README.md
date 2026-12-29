@@ -15,7 +15,7 @@ every number and figure in it comes from a run of the code in this repository.
       [`docs/decisions.md`](docs/decisions.md)
 - [x] Milestone 2 — ground states and string order parameter
 - [x] Milestone 3 — trainable QCNN, ideal phase diagram
-- [ ] Milestone 4 — neutral-atom compiler
+- [x] Milestone 4 — neutral-atom compiler
 - [ ] Milestone 5 — noise model and simulators
 - [ ] Milestone 6 — error-tolerant QCNN
 - [ ] Milestone 7 — experiments and figures

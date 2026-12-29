@@ -1,0 +1,11 @@
+# Compilation report for the trained QCNN (N = 9). The trainable QCNN
+# contains no CCZ, so only the connectivity choice matters here; the CCZ
+# comparison lives in the error-tolerant circuit's report.
+circuit: qcnn-trained
+trained_result: qcnn-trained-n9
+n_sites: 9
+verify: true
+options:
+  - { connectivity: fixed, use_ccz: false }
+  - { connectivity: transport, use_ccz: false }
+output_name: compile-report-qcnn-n9
