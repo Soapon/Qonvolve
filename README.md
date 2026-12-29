@@ -13,7 +13,7 @@ every number and figure in it comes from a run of the code in this repository.
 
 - [x] Milestone 1 — references verified, prior-work check, design in
       [`docs/decisions.md`](docs/decisions.md)
-- [ ] Milestone 2 — ground states and string order parameter
+- [x] Milestone 2 — ground states and string order parameter
 - [ ] Milestone 3 — trainable QCNN, ideal phase diagram
 - [ ] Milestone 4 — neutral-atom compiler
 - [ ] Milestone 5 — noise model and simulators

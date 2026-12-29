@@ -1,0 +1,5 @@
+# Ground-state grid for the N = 9 phase diagram (ranges follow Cong et al.
+# Fig. 2a: h1/J in [0, 1.6], h2/J in [-1.6, 1.6]; J = 1 throughout).
+n_sites: 9
+h1: { min: 0.0, max: 1.6, num: 17 }
+h2: { min: -1.6, max: 1.6, num: 33 }
