@@ -1,0 +1,1232 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="QCNN phase recognition on simulated neutral-atom hardware">
+      
+      
+      
+      
+        <link rel="prev" href="../walkthrough/">
+      
+      
+        <link rel="next" href="../api/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Design decisions - Qonvolve</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#design-decisions" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Qonvolve" class="md-header__button md-logo" aria-label="Qonvolve" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Qonvolve
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Design decisions
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Soapon/Qonvolve" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Qonvolve" class="md-nav__button md-logo" aria-label="Qonvolve" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Qonvolve
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Soapon/Qonvolve" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experiments
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Experiments
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../experiments/phase-diagram/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase diagram
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../experiments/noise-sweep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Noise-scale sweep
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../experiments/error-budget/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error budget
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../experiments/compilation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compilation choices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../experiments/sample-complexity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sample complexity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../noise-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Noise model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../walkthrough/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#d1-libraries-qiskit-263-qiskit-aer-0184-plus-a-small-numpy-statevector-engine-for-training-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D1 — Libraries: Qiskit 2.6.3 + Qiskit Aer 0.18.4, plus a small NumPy statevector engine for training (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d2-hamiltonian-boundary-conditions-and-deterministic-ground-state-selection-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D2 — Hamiltonian, boundary conditions, and deterministic ground-state selection (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d3-system-sizes-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D3 — System sizes (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d4-trainable-qcnn-architecture-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D4 — Trainable QCNN architecture (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d5-error-tolerant-qcnn-what-is-faithful-and-what-differs-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D5 — Error-tolerant QCNN: what is faithful and what differs (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d6-native-gate-set-compiler-scope-and-durations-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D6 — Native gate set, compiler scope, and durations (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d7-noise-mechanisms-and-presets-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D7 — Noise mechanisms and presets (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d8-reference-corrections-found-during-verification-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D8 — Reference corrections found during verification (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d9-results-and-reproducibility-format-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D9 — Results and reproducibility format (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d10-trained-qcnn-afm-generalization-an-honest-negative-result-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D10 — Trained-QCNN AFM generalization: an honest negative result (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#d1-libraries-qiskit-263-qiskit-aer-0184-plus-a-small-numpy-statevector-engine-for-training-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D1 — Libraries: Qiskit 2.6.3 + Qiskit Aer 0.18.4, plus a small NumPy statevector engine for training (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d2-hamiltonian-boundary-conditions-and-deterministic-ground-state-selection-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D2 — Hamiltonian, boundary conditions, and deterministic ground-state selection (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d3-system-sizes-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D3 — System sizes (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d4-trainable-qcnn-architecture-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D4 — Trainable QCNN architecture (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d5-error-tolerant-qcnn-what-is-faithful-and-what-differs-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D5 — Error-tolerant QCNN: what is faithful and what differs (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d6-native-gate-set-compiler-scope-and-durations-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D6 — Native gate set, compiler scope, and durations (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d7-noise-mechanisms-and-presets-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D7 — Noise mechanisms and presets (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d8-reference-corrections-found-during-verification-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D8 — Reference corrections found during verification (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d9-results-and-reproducibility-format-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D9 — Results and reproducibility format (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d10-trained-qcnn-afm-generalization-an-honest-negative-result-2026-12-29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D10 — Trained-QCNN AFM generalization: an honest negative result (2026-12-29)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="design-decisions">Design decisions</h1>
+<p>One entry per non-obvious decision: what was chosen, what was rejected, why.
+Entries are added as milestones land; nothing here is retroactively rewritten
+(corrections get a new dated entry).</p>
+<h2 id="d1-libraries-qiskit-263-qiskit-aer-0184-plus-a-small-numpy-statevector-engine-for-training-2026-12-29">D1 — Libraries: Qiskit 2.6.3 + Qiskit Aer 0.18.4, plus a small NumPy statevector engine for training (2026-12-29)</h2>
+<p><strong>Chosen.</strong> Qiskit 2.6.3 for circuit construction/transpilation and Qiskit Aer
+0.18.4 for noisy simulation (<code>density_matrix</code> and <code>statevector</code> methods, Kraus
+channels). For <em>training</em> the QCNN we additionally use a ~200-line NumPy
+statevector engine with adjoint-method analytic gradients.</p>
+<p><strong>Rejected.</strong> Cirq/PennyLane (no advantage here and the author knows Qiskit);
+training through Qiskit's <code>Statevector</code> (per-evaluation overhead of binding and
+evolving made finite-difference training at ~150 parameters take tens of
+minutes; the brief requires minutes); qiskit-algorithms gradient classes
+(deprecated/externalized, unstable interface).</p>
+<p><strong>Why.</strong> Aer gives exact density-matrix simulation with custom Kraus noise and
+a fast statevector backend for trajectories. The NumPy engine makes training
+fast (adjoint gradients: two passes per state instead of 2×#params) and
+transparent. The brief's required consistency test — training simulator and
+noisy-evaluation simulator agree on the same circuit — is implemented as a
+direct NumPy-engine vs Qiskit/Aer comparison on random circuits.</p>
+<h2 id="d2-hamiltonian-boundary-conditions-and-deterministic-ground-state-selection-2026-12-29">D2 — Hamiltonian, boundary conditions, and deterministic ground-state selection (2026-12-29)</h2>
+<p><strong>Chosen.</strong> The cluster-Ising model exactly as in Cong et al. Eq. (2), open
+boundary conditions (OBC), sign conventions</p>
+<pre><code>H = -J Σ_{i=1..N-2} Z_i X_{i+1} Z_{i+2} - h1 Σ_{i=1..N} X_i - h2 Σ_{i=1..N-1} X_i X_{i+1}
+</code></pre>
+<p>Ground states from sparse exact diagonalization (SciPy <code>eigsh</code>) up to N = 15,
+cached to disk. The OBC edge-mode degeneracy of the SPT phase (4-fold at the
+cluster point) is resolved deterministically by diagonalizing</p>
+<pre><code>H' = H - λ (X_even + X_odd),   λ = 1e-3 · J,
+</code></pre>
+<p>where X_even/X_odd are the products of X over even/odd sites — the generators
+of the protecting Z2×Z2 symmetry. They commute exactly with H, so the tilt
+changes no eigenvector outside degenerate manifolds; inside a degenerate
+manifold it selects the symmetry eigenstate with X_even = X_odd = +1 as the
+unique lowest state. Global phase is fixed by making the largest-magnitude
+amplitude real and positive. <code>eigsh</code> uses a fixed, seed-independent start
+vector.</p>
+<p><strong>Rejected.</strong> Periodic boundaries (the Z2×Z2 sublattice symmetry is only
+consistent on a ring of even N, while both QCNNs want N divisible by 3 — e.g.
+9 and 15 — and both reference papers use OBC); explicit symmetry-breaking edge
+pinning fields such as X_1 Z_2 + Z_{N-1} X_N (they gap the edge modes but
+explicitly break the protecting symmetry at the boundary, which muddies the
+error-tolerance story).</p>
+<p><strong>Why.</strong> OBC matches Cong et al. and Zapletal et al.; the λ-tilt is a pure
+tie-breaker inside symmetry-degenerate manifolds, is deterministic, and keeps
+the state an exact Z2×Z2 eigenstate. Tests verify: determinism (two runs give
+identical vectors), cluster-point stabilizer eigenvalues, and that λ does not
+shift non-degenerate states.</p>
+<h2 id="d3-system-sizes-2026-12-29">D3 — System sizes (2026-12-29)</h2>
+<ul>
+<li>Trainable QCNN: <strong>N = 9, depth d = 2</strong> (9 → 3 → 1 with factor-3 pooling).
+  Matches the brief's "training at N = 8 or 9 in minutes". Evaluation of the
+  trained model across the phase diagram also at N = 9.</li>
+<li>Error-tolerant QCNN under hardware noise: <strong>N = 15, d = 1</strong> (see D5).</li>
+<li>String-order-parameter baseline: same N as whichever QCNN it is compared to.</li>
+<li>Exact density-matrix simulation: N ≤ 10. Monte Carlo trajectories: N ≤ 15.</li>
+<li>Transition-drift test (critical point → h1 = J as N grows): N = 8..15 by ED.</li>
+</ul>
+<p>Rejected: Cong's N = 15, d = 1, 1309-parameter trainable network (the
+4^5-parameter fully-connected unitary dominates and is slow to train and
+impossible to compile meaningfully; our N = 9, d = 2 network keeps the
+translation-invariant conv/pool structure that is the point of a QCNN).</p>
+<h2 id="d4-trainable-qcnn-architecture-2026-12-29">D4 — Trainable QCNN architecture (2026-12-29)</h2>
+<p>Translation-invariant, factor-3 pooling (n = 3, as in Cong et al., matching
+the 3-body Hamiltonian terms). Per depth level:</p>
+<ul>
+<li><strong>Convolution:</strong> three staggered brickwork sublayers of a <em>shared</em> general
+  two-qubit unitary in KAK form (Rz·Ry·Rz on each qubit, then
+  RXX·RYY·RZZ, then Rz·Ry·Rz on each qubit — 15 parameters, exactly SU(4) up
+  to phase). Sharing one gate per sublayer keeps translation invariance.</li>
+<li><strong>Pooling:</strong> for each block of 3, a shared general two-qubit unitary from
+  each of the two discarded qubits onto the kept qubit (measurement +
+  feed-forward replaced by unitaries, as Cong et al. footnote 39 and
+  Herrmann et al. do), then the discarded qubits are ignored.</li>
+<li>After d = 2 levels: a general single-qubit unitary (3 parameters) on the
+  surviving qubit; readout f = (1 - ⟨Z⟩)/2 ∈ [0, 1].</li>
+</ul>
+<p>Loss: MSE against binary labels on the Cong training set — 40 evenly spaced
+points on h2 = 0, h1/J ∈ [0, 2], label = inside/outside SPT (critical point
+h1 = J), which keeps the classes balanced. Optimizer: L-BFGS-B on adjoint
+gradients, multiple random restarts with fixed seeds.</p>
+<p>Rejected: Cong's exact parameterization (63-parameter Gell-Mann exponentials;
+matrix-exponential gradients are messy and the paper itself says the
+restriction/choice of parameterization is a hyperparameter); SPSA (noisier,
+less reproducible); training on noisy circuits (extension, per the brief).</p>
+<h2 id="d5-error-tolerant-qcnn-what-is-faithful-and-what-differs-2026-12-29">D5 — Error-tolerant QCNN: what is faithful and what differs (2026-12-29)</h2>
+<p>Zapletal et al.'s construction is, in its constant-depth equivalent form, a
+single CZ-brickwork layer U†_N + X-basis measurement of all qubits + a
+classical Boolean network (X-error-correcting majority layers, alternating
+with Z-error-correcting majority layers in the error-tolerant design).</p>
+<p><strong>Size facts that force a compromise:</strong> their Z-correcting layer at level f
+needs bits at distance 7·3^(f-1); one full alternating X+Z pair needs N ≥ 45,
+and their published threshold (p_th = 0.054 for symmetry-breaking Z errors on
+the ZXZ cluster state) lives at N ~ 405–1215. No density-matrix or statevector
+simulation reaches that.</p>
+<p><strong>What we do (three tiers, each labeled in results):</strong>
+1. <strong>Faithful-at-our-size:</strong> N = 15, d = 1 X-error-correcting network under
+   the full hardware noise model, output averaged over the central surviving
+   bits for which the logic window fits. This is their circuit, truncated to
+   the depth that fits.
+2. <strong>Large-N validation of our logic:</strong> for cluster-state input and iid Pauli
+   noise the whole pipeline is Clifford — bit flips are deterministic
+   functions of sampled error positions (X_j flips x_{j±1}, Z_j flips x_j).
+   We re-derive their threshold at N = 1215 with a pure-NumPy bitstring
+   simulation and require agreement with p_th = 0.054. This validates our
+   implementation of both logic layers at the sizes the paper actually used.
+3. <strong>Bridge:</strong> Pauli-twirl the hardware CZ channel into effective (pX, pY, pZ)
+   rates and place the hardware presets against the Zapletal threshold using
+   tier 2. Labeled an approximation (twirling discards coherences).</p>
+<p>Rejected: MPS simulation at N ~ 1000 under the full hardware noise model
+(a tensor-network simulator is explicitly an extension in the brief, and the
+hardware noise is not needed to validate the classical logic).</p>
+<p>Note: Zapletal et al. apply noise only to the <em>input state</em> and treat the QCNN
+circuit as noiseless. This project does the opposite (exact input state, noisy
+circuit) — that is the new question, and it is stated wherever results appear.</p>
+<h2 id="d6-native-gate-set-compiler-scope-and-durations-2026-12-29">D6 — Native gate set, compiler scope, and durations (2026-12-29)</h2>
+<p>Native set: global rotations GR(θ, φ) (all atoms), local Rz(θ) (AC-Stark,
+addressed), CZ, optional native CCZ. A layer of arbitrary single-qubit gates
+is synthesized as local-Rz layer + global X(π/2) + local-Rz layer + global
+X(-π/2) + local-Rz layer (ZYZ with the Y rotation conjugated into Z by global
+π/2 pulses), verified by unitary-equivalence tests.</p>
+<p>Connectivity models:
+- <strong>fixed:</strong> linear chain, CZ only between blockade-radius neighbors
+  (adjacent sites); distant pairs via SWAP chains (SWAP = 3 CZ + 1q layers).
+- <strong>transport:</strong> any pair may interact; each rearrangement costs a move time.</p>
+<p>Durations used by the schedule/idle-noise model (sourced; see the table in
+docs/noise-model.md): CZ 270 ns [arXiv:2312.03982], CCZ ≈ 1.44 × CZ time
+(ΩT/2π = 1.751 vs 1.215) [arXiv:2304.05420], global 1q rotation ~1 µs
+(composite) [arXiv:2112.03923], local Rz(π/2) 5 µs + 3 µs AOD retune
+[arXiv:2312.03982], characteristic move ~200 µs [arXiv:2312.03982].</p>
+<p>Rejected: Superstaq or other hosted compilers (needs an account/API key,
+forbidden by the brief; arXiv:2309.05157 kept as a reference point for what
+production neutral-atom compilation does); all-to-all "long-range blockade"
+connectivity as in Cong's Methods proposal (real devices do not give
+arbitrary-range blockade gates at fixed geometry; our two models bracket it).</p>
+<h2 id="d7-noise-mechanisms-and-presets-2026-12-29">D7 — Noise mechanisms and presets (2026-12-29)</h2>
+<p>Six named mechanisms, each independently switchable; every number sourced in
+docs/noise-model.md. Summary of the key sourced values:</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Key numbers</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CZ error, Pauli bias</td>
+<td>total ~0.5% error; bias 2% X, 2% Y, 41% Z, 17% leakage, 38% loss</td>
+<td>arXiv:2304.05420 ED Fig. 4</td>
+</tr>
+<tr>
+<td>Rydberg decay branching</td>
+<td></td>
+<td>r⟩: 89.4% leakage, 5.3%→</td>
+</tr>
+<tr>
+<td>Atom loss</td>
+<td>0.17%/atom/CZ; background 0.35%/sequence; lost atom reads</td>
+<td>1⟩ (dark)</td>
+</tr>
+<tr>
+<td>Global 1q gates</td>
+<td>&gt;99.97% fidelity; acts on every atom incl. idle; ~7e-5 scattering/π</td>
+<td>arXiv:2304.05420; arXiv:2112.03923</td>
+</tr>
+<tr>
+<td>Local Rz</td>
+<td>99.912% RB</td>
+<td>arXiv:2312.03982 ED Fig. 2</td>
+</tr>
+<tr>
+<td>Idle decoherence</td>
+<td>T1 = 4 s, T2(DD) ≈ 1.5 s, T2* = 4 ms</td>
+<td>arXiv:2112.03923 ED Fig. 3</td>
+</tr>
+<tr>
+<td>SPAM</td>
+<td>prep ~99.5%/qubit, readout 99.83%</td>
+<td>arXiv:2304.05420 Methods</td>
+</tr>
+<tr>
+<td>Amplitude miscalibration</td>
+<td>0.8% shot-to-shot Rabi std (quasi-static)</td>
+<td>arXiv:2407.20184 App. B</td>
+</tr>
+<tr>
+<td>CCZ</td>
+<td>97.9(2)% demonstrated</td>
+<td>arXiv:2304.05420 Fig. 4d</td>
+</tr>
+</tbody>
+</table>
+<p>Presets (named after papers, not companies, and explicitly not official device
+specifications):
+- <strong>evered2023</strong> — arXiv:2304.05420 + arXiv:2312.03982 + arXiv:2112.03923 numbers.
+- <strong>graham2022</strong> — arXiv:2112.14589 numbers (Cs platform; CZ ~95.5%
+  SPAM-corrected, SPAM 2.5–3%, local Rz 7.5e-3).
+- <strong>tsai2025-projected</strong> — optimistic: arXiv:2407.20184 best measured values +
+  time-optimal-gate theory limits [arXiv:2202.00903]; labeled a projection.</p>
+<p>Lost-atom semantics: the trajectory simulator tracks a per-atom "lost" flag —
+a lost atom stops participating in gates (no blockade) and reads out as |1⟩
+(dark), per the alkali pushout convention [arXiv:2304.05420 Methods]. The
+density-matrix simulator approximates loss as reset-to-|1⟩ (the atom keeps
+participating in gates), because a classical loss flag is outside a fixed
+2^N Hilbert space. The trajectory simulator is the reference for loss; the
+approximation error is measured at small N and reported. All other mechanisms
+are exact in both simulators and tested to converge against each other.</p>
+<h2 id="d8-reference-corrections-found-during-verification-2026-12-29">D8 — Reference corrections found during verification (2026-12-29)</h2>
+<p>All arXiv identifiers in the brief resolved correctly. Two bibliographic
+details corrected: arXiv:2303.16395 is Chang, Wang, Jen, Chen (Academia
+Sinica), "High-fidelity Rydberg controlled-Z gates with <em>optimized</em> pulses",
+NJP 25, 123007 (2023) — a theory paper, not an experimental hardware
+reference; the Endres-group benchmarking paper is arXiv:2407.20184 (Tsai et
+al.), PRX Quantum 6, 010331 (2025).</p>
+<h2 id="d9-results-and-reproducibility-format-2026-12-29">D9 — Results and reproducibility format (2026-12-29)</h2>
+<p>Every experiment: one CLI command reading one YAML config; results written as
+<code>.npz</code> + a JSON sidecar carrying the resolved config, seed, git commit, and
+package versions; figures drawn only from saved results by separate <code>plot-*</code>
+commands. A <code>--quick</code> mode shrinks grids/shots to finish the full pipeline in
+under ten minutes. Rejected: pickle (opaque, versioned-code-dependent), HDF5
+(extra dependency for no need at these sizes).</p>
+<h2 id="d10-trained-qcnn-afm-generalization-an-honest-negative-result-2026-12-29">D10 — Trained-QCNN AFM generalization: an honest negative result (2026-12-29)</h2>
+<p><strong>Observation.</strong> Trained exactly per Cong et al.'s protocol (40 ground states
+on h2 = 0, h1/J ∈ [0, 2], MSE loss), our N = 9 QCNN separates SPT from
+paramagnet across the whole (h1, h2) plane, with the finite-size crossover
+at h1 ≈ 0.85 on the training line, but assigns <em>high</em> output (~0.8) to the
+antiferromagnetic phase — it does not reproduce the AFM boundary that
+Cong et al. report their trained N = 15 network finds.</p>
+<p><strong>Why.</strong> The exact (analytic) QCNN measures a multiscale string order
+parameter, which vanishes in the AFM phase automatically. The training line
+h2 = 0 never enters the AFM phase, so nothing in the loss forces the trained
+network to pick that particular solution out of the many functions that fit
+the line; gradient descent finds one that doesn't reject AFM. All restarts
+converge to the same training loss, so this is not an optimization failure.</p>
+<p><strong>What we did and did not do.</strong> We did not add AFM states to the training
+set, use AFM points for model selection, or otherwise tune until the plot
+looked like the paper's — the brief forbids it and it would change the claim
+being tested. The architecture was made <em>more</em> Cong-faithful (one pooling
+level, multi-qubit fully connected layer on the three survivors, middle-qubit
+readout — the FC layer can represent the AFM-rejecting solution, so this is
+a trainability result, not an expressivity limit). The limitation is stated
+wherever the trained-QCNN phase diagram appears, and the fixed error-tolerant
+QCNN (milestone 6), whose output is a multiscale SOP by construction, is the
+architecture used for the headline noise results.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
